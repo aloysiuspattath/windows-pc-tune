@@ -51,7 +51,7 @@ Tested on Windows 11 Pro (Build 26300), BIOS `BHCN45WW`, and a 1-year-old PTM795
 | GPU idle util / VRAM | 17% / 1,293-1,585 MiB | **1% / 887 MiB** | **-16% util** |
 | NVIDIA Overlay | 5 procs, Instant Replay on | **0 procs, off** | Lower idle power/RAM |
 | ThrottleStop `FIVR` | Core `-129.9 mV`, Cache **`+0.0000`**, `VID 1.16 V` | **Both `-129.9 mV` (all 4 profiles), `VID 1.01 V`** | Real undervolt restored |
-| `TS Bench 960M` (8T) | >90°C reported previously | **86-88°C max at 46.6 W** (`PROCHOT 94°C`), `140.208 s` | **6-8°C headroom, 0 errors** |
+| `TS Bench 960M` (8T) | 92-96°C pre-optimization | **86-88°C max at 46.6 W** (`PROCHOT 94°C`), `140.208 s` | **6-8°C headroom, 0 errors** |
 | Superposition `1080p Medium` | `6521` (48.78 avg FPS, 68°C) | **`7200` (53.86 avg FPS, 67°C)** | **+10.4% score, -1°C cooler** |
 | Storage cleanup (approved) | Leftover installers + dumps | Freed **4.12 GB** (`ota-artifacts` + `CrashDumps`) | `DXCache`, `npm`, `pip` kept |
 
