@@ -55,9 +55,13 @@ Tested on Windows 11 Pro (Build 26300), BIOS `BHCN45WW`, and a 1-year-old PTM795
 | Superposition `1080p Medium` | `6521` (48.78 avg FPS, 68°C) | **`7200` (53.86 avg FPS, 67°C)** | **+10.4% score, -1°C cooler** |
 | Storage cleanup (approved) | Leftover installers + dumps | Freed **4.12 GB** (`ota-artifacts` + `CrashDumps`) | `DXCache`, `npm`, `pip` kept |
 
-### 1. CPU undervolt fix (ThrottleStop `0x93` Cache bug)
+### 1. CPU undervolt fix (ThrottleStop `0.3799 V` / `0x93` VBS leftover)
 
-`ThrottleStop.ini` had `FIVRVoltage20=0xEF600093` (a leftover `0x93` byte on CPU Cache) while Core had `0xEF600000`. Because Intel 9th Gen shares the voltage rail between Core and Cache, leaving Cache at `+0.0000` effectively canceled the Core undervolt. Clearing that byte to `0xEF600000` (and mirroring it across all 4 profiles) restored the real undervolt immediately and dropped `VID` from `1.1648 V` to `1.0125 V` at the same ratio.
+`ThrottleStop.ini` had `FIVRVoltage00=0xEF618500` (`0.3799 V` on Core) and `FIVRVoltage20=0xEF600093` (a leftover `0x93` byte on CPU Cache). Because Intel 9th Gen shares the voltage rail between Core and Cache, leaving Cache at `+0.0000` effectively canceled the Core undervolt.
+
+**Why it happened (confirmed by `unclewebb`, the author of ThrottleStop):** a `0.3799 V` reading in `FIVR` usually means ThrottleStop was run earlier while Windows **VBS / Memory Integrity** was enabled (registry still showed `WasEnabledBy : 1`). Even after turning VBS off, those stale entries stay baked into `ThrottleStop.ini`. The cleanest official fix is: **disable VBS → exit ThrottleStop → delete `ThrottleStop.ini` → reboot**, then re-apply your offsets fresh across all 4 profiles. Clearing the stale bytes immediately restored `-0.1299` on both rails and dropped `VID` from `1.1648 V` to `1.0125 V` at the same ratio.
+
+*(Note: lowering `TPL` from stock `70 / 107 W` to `40 / 52 W` only shaved ~`1°C` off Valorant peaks (`90°C -> 89°C`) while risking micro-hitches with `Clamp` enabled, so `TPL` was left at stock and FPS capping + undervolting handled thermals.)*
 
 | Before (Cache stuck at `+0.0000`, Core at `0.3799 V`) | After (Both Core & Cache at `-0.1299`, `Default`) |
 | :---: | :---: |

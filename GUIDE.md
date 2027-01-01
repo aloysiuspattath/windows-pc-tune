@@ -43,10 +43,10 @@ If FIVR is locked and you don't want to downgrade your BIOS, you still have safe
 ### The Core vs Cache trap (read this twice)
 On Intel 8th/9th Gen (and several other gens), **CPU Core** and **CPU Cache** must both be undervolted. If Core shows `-0.1250` and Cache stays at `+0.0000`, the hardware uses the higher rail voltage and your Core undervolt effectively does nothing.
 
-**Real bug we hit on ThrottleStop 9.7.3:**
-- `ThrottleStop.ini` had `FIVRVoltage00=0xEF600000` (Core, applied cleanly).
-- `FIVRVoltage20=0xEF600093` (Cache, slider showed `-129.9 mV`, yet hardware readout stayed `+0.0000`).
-- Changing the stale `0x93` low byte to `0x00` (`0xEF600000`) with ThrottleStop closed fixed it immediately. Hardware `Voltage ID` dropped from `1.1648 V` to `1.0125 V` at the same cache ratio.
+**Real bug we hit on ThrottleStop 9.7.3 (and official root cause from `unclewebb`):**
+- `CPU Core` showed `0.3799 V` instead of `Default`, and `ThrottleStop.ini` had `FIVRVoltage20=0xEF600093` (Cache slider showed `-129.9 mV`, yet the top-right hardware readout stayed `+0.0000`).
+- Per ThrottleStop author **`unclewebb`**, a **`0.3799 V`** reading means ThrottleStop was run earlier while Windows **VBS / Core Isolation** was enabled (confirmed in registry by `WasEnabledBy : 1`). Turning VBS off later does not automatically clear those stale entries from `ThrottleStop.ini`.
+- **Cleanest official fix:** Disable VBS -> exit ThrottleStop -> **delete `ThrottleStop.ini`** -> **reboot** -> re-apply your offsets fresh on both Core and Cache. (In our test, clearing the stale `0x93` byte immediately dropped hardware `Voltage ID` from `1.1648 V` to `1.0125 V` at the same cache ratio.)
 
 Always verify in the **top-right FIVR table**, not the sliders. Also check all 4 profiles (`Performance`, `Game`, `Internet`, `Battery`) so switching profiles never drops your undervolt back to `0 mV`.
 

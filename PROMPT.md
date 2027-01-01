@@ -49,7 +49,7 @@ Check and summarize in a table:
      * Check if ThrottleStop or Intel XTU is installed, running, or in Task Scheduler (and whether the task blocks running on battery).
      * If ThrottleStop is present, read ThrottleStop.ini and check:
        - Are Core (FIVRVoltage0x) and Cache (FIVRVoltage2x) both unlocked and set across all 4 profiles?
-       - Watch for stale non-zero voltage fields or weird low bytes (e.g. FIVRVoltage20 ending in something like 0x93 when Core ends in 0x00).
+       - Watch for stale non-zero voltage fields (`0.3799 V`) or weird low bytes (e.g. `FIVRVoltage20` ending in `0x93` when Core ends in `0x00`). Per ThrottleStop author `unclewebb`, `0.3799 V` usually means ThrottleStop ran previously while VBS/Memory Integrity was enabled (check `DeviceGuard\WasEnabledBy`). Even after turning VBS off, stale values persist in `ThrottleStop.ini` — recommend exiting ThrottleStop, deleting `ThrottleStop.ini`, and rebooting for a clean config instead of blindly hex-editing.
        - Check if TPL (PL1/PL2) limits, Speed Shift EPP, and Logs directory exist.
        - Check if the motherboard/laptop BIOS version is known to lock FIVR / Plundervolt.
      * If ThrottleStop is NOT installed and CPU is eligible: note that in the plan and ask if I want to install it from TechPowerUp or skip undervolting.
