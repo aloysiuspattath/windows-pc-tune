@@ -46,7 +46,7 @@ On Intel 8th/9th Gen (and several other gens), **CPU Core** and **CPU Cache** mu
 **Real bug we hit on ThrottleStop 9.7.3 (and official root cause from `unclewebb`):**
 - `CPU Core` showed `0.3799 V` instead of `Default`, and `ThrottleStop.ini` had `FIVRVoltage20=0xEF600093` (Cache slider showed `-129.9 mV`, yet the top-right hardware readout stayed `+0.0000`).
 - Per ThrottleStop author **`unclewebb`**, a **`0.3799 V`** reading means ThrottleStop was run earlier while Windows **VBS / Core Isolation** was enabled (confirmed in registry by `WasEnabledBy : 1`). Turning VBS off later does not automatically clear those stale entries from `ThrottleStop.ini`.
-- **Cleanest official fix:** Disable VBS -> exit ThrottleStop -> **delete `ThrottleStop.ini`** -> **reboot** -> re-apply your offsets fresh on both Core and Cache. (In our test, clearing the stale `0x93` byte immediately dropped hardware `Voltage ID` from `1.1648 V` to `1.0125 V` at the same cache ratio.)
+- **Cleanest official fix:** Disable VBS -> **back up `ThrottleStop.ini` first** -> exit ThrottleStop -> **delete `ThrottleStop.ini`** -> **reboot** -> re-apply your offsets fresh on both Core and Cache with **`OK - Save voltages immediately.`** (In our test, deleting the stale `.ini` also restored `IccMax` from `100.75 A` back to `128.00 A`, dropped `Voltage ID` from `1.1648 V` to `1.0110 V`, and brought `TS Bench` peaks down from `86-88°C` to **`81-85°C`** at `46.5 W`.)
 
 Always verify in the **top-right FIVR table**, not the sliders. Also check all 4 profiles (`Performance`, `Game`, `Internet`, `Battery`) so switching profiles never drops your undervolt back to `0 mV`.
 

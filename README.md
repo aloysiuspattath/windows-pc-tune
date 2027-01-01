@@ -51,7 +51,7 @@ Tested on Windows 11 Pro (Build 26300), BIOS `BHCN45WW`, and a 1-year-old PTM795
 | GPU idle util / VRAM | 17% / 1,293-1,585 MiB | **1% / 887 MiB** | **-16% util** |
 | NVIDIA Overlay | 5 procs, Instant Replay on | **0 procs, off** | Lower idle power/RAM |
 | ThrottleStop `FIVR` | Core `-129.9 mV`, Cache **`+0.0000`**, `VID 1.16 V` | **Both `-129.9 mV` (all 4 profiles), `VID 1.01 V`** | Real undervolt restored |
-| `TS Bench 960M` (8T) | 92-96°C pre-optimization | **86-88°C max at 46.6 W** (`PROCHOT 94°C`), `140.208 s` | **6-8°C headroom, 0 errors** |
+| `TS Bench 960M` (8T) | 92-96°C pre-optimization | **81-85°C max at 46.5 W** (`PROCHOT 94°C`, clean `.ini` + `IccMax 128 A`) | **9°C headroom, 0 errors** |
 | Superposition `1080p Medium` | `6521` (48.78 avg FPS, 68°C) | **`7200` (53.86 avg FPS, 67°C)** | **+10.4% score, -1°C cooler** |
 | Storage cleanup (approved) | Leftover installers + dumps | Freed **4.12 GB** (`ota-artifacts` + `CrashDumps`) | `DXCache`, `npm`, `pip` kept |
 
@@ -59,17 +59,25 @@ Tested on Windows 11 Pro (Build 26300), BIOS `BHCN45WW`, and a 1-year-old PTM795
 
 `ThrottleStop.ini` had `FIVRVoltage00=0xEF618500` (`0.3799 V` on Core) and `FIVRVoltage20=0xEF600093` (a leftover `0x93` byte on CPU Cache). Because Intel 9th Gen shares the voltage rail between Core and Cache, leaving Cache at `+0.0000` effectively canceled the Core undervolt.
 
-**Why it happened (confirmed by `unclewebb`, the author of ThrottleStop):** a `0.3799 V` reading in `FIVR` usually means ThrottleStop was run earlier while Windows **VBS / Memory Integrity** was enabled (registry still showed `WasEnabledBy : 1`). Even after turning VBS off, those stale entries stay baked into `ThrottleStop.ini`. The cleanest official fix is: **disable VBS → exit ThrottleStop → delete `ThrottleStop.ini` → reboot**, then re-apply your offsets fresh across all 4 profiles. Clearing the stale bytes immediately restored `-0.1299` on both rails and dropped `VID` from `1.1648 V` to `1.0125 V` at the same ratio.
+**Why it happened (confirmed by `unclewebb`, the author of ThrottleStop):** a `0.3799 V` reading in `FIVR` usually means ThrottleStop was run earlier while Windows **VBS / Memory Integrity** was enabled (registry still showed `WasEnabledBy : 1`). Even after turning VBS off, those stale entries stay baked into `ThrottleStop.ini` (it had even lowered `IccMax` from `128.00 A` to `100.75 A`!).
 
-*(Note: lowering `TPL` from stock `70 / 107 W` to `40 / 52 W` only shaved ~`1°C` off Valorant peaks (`90°C -> 89°C`) while risking micro-hitches with `Clamp` enabled, so `TPL` was left at stock and FPS capping + undervolting handled thermals.)*
+**Clean reset performed:** Backed up `ThrottleStop.ini` (SHA256-verified) → exited ThrottleStop → deleted `ThrottleStop.ini` → rebooted → re-applied `-129.9 mV` to both `CPU Core` and `CPU Cache` with `OK - Save voltages immediately.` That restored `IccMax` to `128.00 A`, `Ring Down Bin` / `V-Max Stress` defaults, dropped `VID` from `1.1648 V` to `1.0110 V`, and brought `TS Bench` peak temps down to **`81-85°C`** at `46.5 W` (**9°C below `PROCHOT 94°C`**).
 
-| Before (Cache stuck at `+0.0000`, Core at `0.3799 V`) | After (Both Core & Cache at `-0.1299`, `Default`) |
+*(Note: lowering `TPL` from stock `70 / 107 W` to `40 / 52 W` only shaved ~`1°C` off Valorant peaks (`90°C -> 89°C`) while risking micro-hitches with `Clamp` enabled, so `TPL` was restored to stock `70 / 107 W` with `Sync MMIO` checked.)*
+
+| Before (Cache stuck at `+0.0000`, `0.3799 V`, `IccMax 100.75 A`) | After clean `.ini` reset (Core `-0.1299`, `IccMax 128.00 A`) |
 | :---: | :---: |
-| ![FIVR Before](./assets/fivr-before.png) | ![FIVR After](./assets/fivr-after.png) |
+| ![FIVR Before](./assets/fivr-before.png) | ![FIVR Core Clean](./assets/fivr-core-clean.png) |
 
-`TS Bench 960M` (8 threads) after the fix: **`86-88°C` max at `46.6 W`** (`2°C` spread across all cores, confirming healthy PTM7950 contact):
+| Clean `.ini` Cache (`-0.1299`, `Save immediately`) | Stock `TPL` (`70 / 107 W`, `Sync MMIO` on) |
+| :---: | :---: |
+| ![FIVR Cache Clean](./assets/fivr-cache-clean.png) | ![TPL Stock Synced](./assets/tpl-stock-synced.png) |
 
-![TS Bench 960M](./assets/ts-bench-960m.png)
+`TS Bench` after the clean `.ini` reset: **`81-85°C` max at `46.5 W`** (`9°C` below `PROCHOT 94°C`, full boost intact):
+
+![TS Bench Clean INI](./assets/ts-bench-clean-ini.png)
+
+*(Earlier post-byte-fix baseline before the full `.ini` reset: [`fivr-after.png`](./assets/fivr-after.png) and [`ts-bench-960m.png`](./assets/ts-bench-960m.png) at `86-88°C`.)*
 
 ### 2. GPU overclock progression (MSI Afterburner + Unigine Superposition `1080p Medium`)
 

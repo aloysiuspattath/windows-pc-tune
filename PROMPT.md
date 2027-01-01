@@ -73,7 +73,9 @@ Phase 3: Apply approved changes safely
 After I confirm:
 - Stop/re-type only approved services and startup entries.
 - Apply ONLY CPU tuning steps supported by Phase 0:
-  * Eligible Intel + ThrottleStop: allow scheduled task on battery (laptop), create Logs folder, back up .ini, mirror clean Core/Cache offsets across all 4 profiles if verified stable. Never hand-edit while ThrottleStop is open.
+  * Eligible Intel + ThrottleStop:
+    - If ThrottleStop is already installed and ThrottleStop.ini shows any stale/VBS-era values (0.3799 V, weird 0x93 bytes, reduced IccMax, or CPU Cache stuck at +0.0000): ALWAYS back up ThrottleStop.ini first (SHA256-verify backup), exit ThrottleStop cleanly, DELETE ThrottleStop.ini, ask the user to reboot, and re-apply offsets fresh in FIVR (with "OK - Save voltages immediately."). Do NOT skip the backup before deleting.
+    - Allow scheduled task on battery (laptop), create Logs folder, and mirror clean Core/Cache offsets across all 4 profiles if verified stable. Never hand-edit while ThrottleStop is open.
   * ThrottleStop thermal options (ask me which fits my goal before applying):
     - Balanced / cool daily use: keep full undervolt (if unlocked) + TPL Power Limits (e.g. PL1 = 35-42 W, PL2 = 50-55 W on a 45 W TDP chip; scale to my CPU's rated TDP) + Speed Shift EPP (0-32 AC gaming, 84-128 balanced, 180-200 battery).
     - Aggressive thermal drop (if still hitting >90°C): lower 4-core/all-core Turbo Ratio by 2-3 bins (e.g. 40 -> 37 or 38) and enable MMIO Lock / Sync MMIO in TPL if the OEM EC fights limits.
